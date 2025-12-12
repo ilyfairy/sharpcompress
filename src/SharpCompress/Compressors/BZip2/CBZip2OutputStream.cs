@@ -2030,7 +2030,7 @@ internal sealed class CBZip2OutputStream : Stream, IStreamStack
         }
     }
 
-    public override Task WriteAsync(
+    public override async Task WriteAsync(
         byte[] buffer,
         int offset,
         int count,
@@ -2042,7 +2042,6 @@ internal sealed class CBZip2OutputStream : Stream, IStreamStack
             cancellationToken.ThrowIfCancellationRequested();
             WriteByte(buffer[k + offset]);
         }
-        return Task.CompletedTask;
     }
 
     public override bool CanRead => false;

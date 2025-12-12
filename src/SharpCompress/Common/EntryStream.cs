@@ -134,7 +134,7 @@ public class EntryStream : Stream, IStreamStack
 
     public override void Flush() { }
 
-    public override Task FlushAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+    public override async Task FlushAsync(CancellationToken cancellationToken) { }
 
     public override long Length => _stream.Length;
 

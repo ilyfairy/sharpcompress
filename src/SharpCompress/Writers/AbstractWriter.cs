@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -34,7 +34,7 @@ public abstract class AbstractWriter(ArchiveType type, WriterOptions writerOptio
         // Default implementation calls synchronous version
         // Derived classes should override for true async behavior
         Write(filename, source, modificationTime);
-        await Task.CompletedTask.ConfigureAwait(false);
+        //await Task.CompletedTask.ConfigureAwait(false);
     }
 
     public abstract void WriteDirectory(string directoryName, DateTime? modificationTime);
@@ -48,7 +48,7 @@ public abstract class AbstractWriter(ArchiveType type, WriterOptions writerOptio
         // Default implementation calls synchronous version
         // Derived classes should override for true async behavior
         WriteDirectory(directoryName, modificationTime);
-        await Task.CompletedTask.ConfigureAwait(false);
+        //await Task.CompletedTask.ConfigureAwait(false);
     }
 
     protected virtual void Dispose(bool isDisposing)

@@ -624,7 +624,7 @@ public class LzmaStream : Stream, IStreamStack
         return total;
     }
 
-    public override Task WriteAsync(
+    public override async Task WriteAsync(
         byte[] buffer,
         int offset,
         int count,
@@ -633,7 +633,6 @@ public class LzmaStream : Stream, IStreamStack
     {
         cancellationToken.ThrowIfCancellationRequested();
         Write(buffer, offset, count);
-        return Task.CompletedTask;
     }
 
     public byte[] Properties { get; } = new byte[5];

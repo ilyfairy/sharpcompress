@@ -182,7 +182,7 @@ internal sealed class UnixTimeExtraField : ExtraData
                 );
 
                 currentIndex += 4;
-                modifiedTime = DateTimeOffset.FromUnixTimeSeconds(modifiedEpochTime).UtcDateTime;
+                modifiedTime = Utility.UnixTimeToDateTimeOffset(modifiedEpochTime).UtcDateTime;
             }
 
             if (isLastAccessTimeSpecified)
@@ -197,9 +197,7 @@ internal sealed class UnixTimeExtraField : ExtraData
                 );
 
                 currentIndex += 4;
-                lastAccessTime = DateTimeOffset
-                    .FromUnixTimeSeconds(lastAccessEpochTime)
-                    .UtcDateTime;
+                lastAccessTime = Utility.UnixTimeToDateTimeOffset(lastAccessEpochTime).UtcDateTime;
             }
 
             if (isCreationTimeSpecified)
@@ -214,9 +212,7 @@ internal sealed class UnixTimeExtraField : ExtraData
                 );
 
                 currentIndex += 4;
-                creationTime = DateTimeOffset
-                    .FromUnixTimeSeconds(creationTimeEpochTime)
-                    .UtcDateTime;
+                creationTime = Utility.UnixTimeToDateTimeOffset(creationTimeEpochTime).UtcDateTime;
             }
 
             return Tuple.Create(modifiedTime, lastAccessTime, creationTime);

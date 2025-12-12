@@ -106,7 +106,7 @@ public class CrcCheckStream : Stream
         _mCurrentCrc = Crc.Update(_mCurrentCrc, buffer, offset, count);
     }
 
-    public override Task WriteAsync(
+    public override async Task WriteAsync(
         byte[] buffer,
         int offset,
         int count,
@@ -115,6 +115,5 @@ public class CrcCheckStream : Stream
     {
         cancellationToken.ThrowIfCancellationRequested();
         Write(buffer, offset, count);
-        return Task.CompletedTask;
     }
 }

@@ -9,12 +9,12 @@ using SharpCompress.Compressors.Deflate;
 using SharpCompress.Compressors.Deflate64;
 using SharpCompress.Compressors.Explode;
 using SharpCompress.Compressors.LZMA;
-using SharpCompress.Compressors.PPMd;
+//using SharpCompress.Compressors.PPMd;
 using SharpCompress.Compressors.Reduce;
 using SharpCompress.Compressors.Shrink;
-using SharpCompress.Compressors.Xz;
+//using SharpCompress.Compressors.Xz;
 using SharpCompress.IO;
-using ZstdSharp;
+//using ZstdSharp;
 
 namespace SharpCompress.Common.Zip;
 
@@ -143,20 +143,20 @@ internal abstract class ZipFilePart : FilePart
                         : Header.UncompressedSize
                 );
             }
-            case ZipCompressionMethod.Xz:
-            {
-                return new XZStream(stream);
-            }
-            case ZipCompressionMethod.ZStandard:
-            {
-                return new DecompressionStream(stream);
-            }
-            case ZipCompressionMethod.PPMd:
-            {
-                Span<byte> props = stackalloc byte[2];
-                stream.ReadFully(props);
-                return new PpmdStream(new PpmdProperties(props), stream, false);
-            }
+            //case ZipCompressionMethod.Xz:
+            //{
+            //    return new XZStream(stream);
+            //}
+            //case ZipCompressionMethod.ZStandard:
+            //{
+            //    return new DecompressionStream(stream);
+            //}
+            //case ZipCompressionMethod.PPMd:
+            //{
+            //    Span<byte> props = stackalloc byte[2];
+            //    stream.ReadFully(props);
+            //    return new PpmdStream(new PpmdProperties(props), stream, false);
+            //}
             case ZipCompressionMethod.WinzipAes:
             {
                 var data = Header.Extra.SingleOrDefault(x => x.Type == ExtraDataType.WinZipAes);
@@ -234,7 +234,7 @@ internal abstract class ZipFilePart : FilePart
                 case ZipCompressionMethod.Deflate64:
                 case ZipCompressionMethod.BZip2:
                 case ZipCompressionMethod.LZMA:
-                case ZipCompressionMethod.PPMd:
+                //case ZipCompressionMethod.PPMd:
                 {
                     return new PkwareTraditionalCryptoStream(
                         plainStream,

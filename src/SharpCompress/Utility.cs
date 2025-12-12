@@ -182,6 +182,12 @@ internal static class Utility
         return sTime.AddSeconds(unixtime);
     }
 
+    public static DateTimeOffset UnixTimeToDateTimeOffset(long unixtime)
+    {
+        var sTime = new DateTimeOffset(1970, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        return sTime.AddSeconds(unixtime);
+    }
+
     public static long TransferTo(this Stream source, Stream destination, long maxLength)
     {
         var array = ArrayPool<byte>.Shared.Rent(TEMP_BUFFER_SIZE);
@@ -244,51 +250,51 @@ internal static class Utility
         }
     }
 
-    public static async Task<long> TransferToAsync(
-        this Stream source,
-        Stream destination,
-        long maxLength,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var array = ArrayPool<byte>.Shared.Rent(TEMP_BUFFER_SIZE);
-        try
-        {
-            var maxReadSize = array.Length;
-            long total = 0;
-            var remaining = maxLength;
-            if (remaining < maxReadSize)
-            {
-                maxReadSize = (int)remaining;
-            }
-            while (
-                await ReadTransferBlockAsync(source, array, maxReadSize, cancellationToken)
-                    .ConfigureAwait(false)
-                    is var (success, count)
-                && success
-            )
-            {
-                await destination
-                    .WriteAsync(array, 0, count, cancellationToken)
-                    .ConfigureAwait(false);
-                total += count;
-                if (remaining - count < 0)
-                {
-                    break;
-                }
-                remaining -= count;
-                if (remaining < maxReadSize)
-                {
-                    maxReadSize = (int)remaining;
-                }
-            }
-            return total;
-        }
-        finally
-        {
-            ArrayPool<byte>.Shared.Return(array);
-        }
-    }
+    //public static async Task<long> TransferToAsync(
+    //    this Stream source,
+    //    Stream destination,
+    //    long maxLength,
+    //    CancellationToken cancellationToken = default
+    //)
+    //{
+    //    var array = ArrayPool<byte>.Shared.Rent(TEMP_BUFFER_SIZE);
+    //    try
+    //    {
+    //        var maxReadSize = array.Length;
+    //        long total = 0;
+    //        var remaining = maxLength;
+    //        if (remaining < maxReadSize)
+    //        {
+    //            maxReadSize = (int)remaining;
+    //        }
+    //        while (
+    //            await ReadTransferBlockAsync(source, array, maxReadSize, cancellationToken)
+    //                .ConfigureAwait(false)
+    //                is var (success, count)
+    //            && success
+    //        )
+    //        {
+    //            await destination
+    //                .WriteAsync(array, 0, count, cancellationToken)
+    //                .ConfigureAwait(false);
+    //            total += count;
+    //            if (remaining - count < 0)
+    //            {
+    //                break;
+    //            }
+    //            remaining -= count;
+    //            if (remaining < maxReadSize)
+    //            {
+    //                maxReadSize = (int)remaining;
+    //            }
+    //        }
+    //        return total;
+    //    }
+    //    finally
+    //    {
+    //        ArrayPool<byte>.Shared.Return(array);
+    //    }
+    //}
 
     public static async Task<long> TransferToAsync(
         this Stream source,
@@ -338,21 +344,21 @@ internal static class Utility
         return count != 0;
     }
 
-    private static async Task<(bool success, int count)> ReadTransferBlockAsync(
-        Stream source,
-        byte[] array,
-        int maxSize,
-        CancellationToken cancellationToken
-    )
-    {
-        var size = maxSize;
-        if (maxSize > array.Length)
-        {
-            size = array.Length;
-        }
-        var count = await source.ReadAsync(array, 0, size, cancellationToken).ConfigureAwait(false);
-        return (count != 0, count);
-    }
+    //private static async Task<(bool success, int count)> ReadTransferBlockAsync(
+    //    Stream source,
+    //    byte[] array,
+    //    int maxSize,
+    //    CancellationToken cancellationToken
+    //)
+    //{
+    //    var size = maxSize;
+    //    if (maxSize > array.Length)
+    //    {
+    //        size = array.Length;
+    //    }
+    //    var count = await source.ReadAsync(array, 0, size, cancellationToken).ConfigureAwait(false);
+    //    return (count != 0, count);
+    //}
 
     public static async Task SkipAsync(
         this Stream source,

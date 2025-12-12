@@ -10,10 +10,10 @@ public class WriterOptions : OptionsBase
         CompressionType = compressionType;
         CompressionLevel = compressionType switch
         {
-            CompressionType.ZStandard => 3,
+            //CompressionType.ZStandard => 3,
             CompressionType.Deflate => (int)D.CompressionLevel.Default,
             CompressionType.Deflate64 => (int)D.CompressionLevel.Default,
-            CompressionType.GZip => (int)D.CompressionLevel.Default,
+            //CompressionType.GZip => (int)D.CompressionLevel.Default,
             _ => 0,
         };
     }

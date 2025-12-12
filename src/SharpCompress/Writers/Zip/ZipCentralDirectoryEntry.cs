@@ -56,9 +56,9 @@ internal class ZipCentralDirectoryEntry
         byte version;
         if (
             compression == ZipCompressionMethod.LZMA
-            || compression == ZipCompressionMethod.PPMd
+            //|| compression == ZipCompressionMethod.PPMd
             || compression == ZipCompressionMethod.BZip2
-            || compression == ZipCompressionMethod.ZStandard
+            //|| compression == ZipCompressionMethod.ZStandard
         )
         {
             version = 63;

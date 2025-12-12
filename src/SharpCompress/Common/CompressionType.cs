@@ -3,16 +3,16 @@ namespace SharpCompress.Common;
 public enum CompressionType
 {
     None,
-    GZip,
+    //GZip,
     BZip2,
-    PPMd,
+    //PPMd,
     Deflate,
-    Rar,
+    //Rar,
     LZMA,
     BCJ,
     BCJ2,
     LZip,
-    Xz,
+    //Xz,
     Unknown,
     Deflate64,
     Shrink,
@@ -28,6 +28,6 @@ public enum CompressionType
     Squashed,
     Crushed,
     Distilled,
-    ZStandard,
+    //ZStandard,
     ArjLZ77,
 }

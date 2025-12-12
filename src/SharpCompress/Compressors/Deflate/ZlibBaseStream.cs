@@ -33,7 +33,7 @@ using System.IO;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using SharpCompress.Common.Tar.Headers;
+//using SharpCompress.Common.Tar.Headers;
 using SharpCompress.IO;
 
 namespace SharpCompress.Compressors.Deflate;
@@ -42,7 +42,7 @@ internal enum ZlibStreamFlavor
 {
     ZLIB = 1950,
     DEFLATE = 1951,
-    GZIP = 1952,
+    //GZIP = 1952,
 }
 
 internal class ZlibBaseStream : Stream, IStreamStack
@@ -115,10 +115,10 @@ internal class ZlibBaseStream : Stream, IStreamStack
 #endif
 
         // workitem 7159
-        if (flavor == ZlibStreamFlavor.GZIP)
-        {
-            crc = new CRC32();
-        }
+        //if (flavor == ZlibStreamFlavor.GZIP)
+        //{
+        //    crc = new CRC32();
+        //}
     }
 
     protected internal bool _wantCompress => (_compressionMode == CompressionMode.Compress);
@@ -192,10 +192,10 @@ internal class ZlibBaseStream : Stream, IStreamStack
             done = _z.AvailableBytesIn == 0 && _z.AvailableBytesOut != 0;
 
             // If GZIP and de-compress, we're done when 8 bytes remain.
-            if (_flavor == ZlibStreamFlavor.GZIP && !_wantCompress)
-            {
-                done = (_z.AvailableBytesIn == 8 && _z.AvailableBytesOut != 0);
-            }
+            //if (_flavor == ZlibStreamFlavor.GZIP && !_wantCompress)
+            //{
+            //    done = (_z.AvailableBytesIn == 8 && _z.AvailableBytesOut != 0);
+            //}
         } while (!done);
     }
 
@@ -255,10 +255,10 @@ internal class ZlibBaseStream : Stream, IStreamStack
             done = _z.AvailableBytesIn == 0 && _z.AvailableBytesOut != 0;
 
             // If GZIP and de-compress, we're done when 8 bytes remain.
-            if (_flavor == ZlibStreamFlavor.GZIP && !_wantCompress)
-            {
-                done = (_z.AvailableBytesIn == 8 && _z.AvailableBytesOut != 0);
-            }
+            //if (_flavor == ZlibStreamFlavor.GZIP && !_wantCompress)
+            //{
+            //    done = (_z.AvailableBytesIn == 8 && _z.AvailableBytesOut != 0);
+            //}
         } while (!done);
     }
 
@@ -298,105 +298,105 @@ internal class ZlibBaseStream : Stream, IStreamStack
                 done = _z.AvailableBytesIn == 0 && _z.AvailableBytesOut != 0;
 
                 // If GZIP and de-compress, we're done when 8 bytes remain.
-                if (_flavor == ZlibStreamFlavor.GZIP && !_wantCompress)
-                {
-                    done = (_z.AvailableBytesIn == 8 && _z.AvailableBytesOut != 0);
-                }
+                //if (_flavor == ZlibStreamFlavor.GZIP && !_wantCompress)
+                //{
+                //    done = (_z.AvailableBytesIn == 8 && _z.AvailableBytesOut != 0);
+                //}
             } while (!done);
 
             Flush();
 
             // workitem 7159
-            if (_flavor == ZlibStreamFlavor.GZIP)
-            {
-                if (_wantCompress)
-                {
-                    // Emit the GZIP trailer: CRC32 and  size mod 2^32
-                    Span<byte> intBuf = stackalloc byte[4];
-                    BinaryPrimitives.WriteInt32LittleEndian(intBuf, crc.Crc32Result);
-                    _stream.Write(intBuf);
-                    var c2 = (int)(crc.TotalBytesRead & 0x00000000FFFFFFFF);
-                    BinaryPrimitives.WriteInt32LittleEndian(intBuf, c2);
-                    _stream.Write(intBuf);
-                }
-                else
-                {
-                    throw new ZlibException("Writing with decompression is not supported.");
-                }
-            }
+            //if (_flavor == ZlibStreamFlavor.GZIP)
+            //{
+            //    if (_wantCompress)
+            //    {
+            //        // Emit the GZIP trailer: CRC32 and  size mod 2^32
+            //        Span<byte> intBuf = stackalloc byte[4];
+            //        BinaryPrimitives.WriteInt32LittleEndian(intBuf, crc.Crc32Result);
+            //        _stream.Write(intBuf);
+            //        var c2 = (int)(crc.TotalBytesRead & 0x00000000FFFFFFFF);
+            //        BinaryPrimitives.WriteInt32LittleEndian(intBuf, c2);
+            //        _stream.Write(intBuf);
+            //    }
+            //    else
+            //    {
+            //        throw new ZlibException("Writing with decompression is not supported.");
+            //    }
+            //}
         }
         // workitem 7159
         else if (_streamMode == StreamMode.Reader)
         {
-            if (_flavor == ZlibStreamFlavor.GZIP)
-            {
-                if (!_wantCompress)
-                {
-                    // workitem 8501: handle edge case (decompress empty stream)
-                    if (_z.TotalBytesOut == 0L)
-                    {
-                        return;
-                    }
+            //if (_flavor == ZlibStreamFlavor.GZIP)
+            //{
+            //    if (!_wantCompress)
+            //    {
+            //        // workitem 8501: handle edge case (decompress empty stream)
+            //        if (_z.TotalBytesOut == 0L)
+            //        {
+            //            return;
+            //        }
 
-                    // Read and potentially verify the GZIP trailer: CRC32 and  size mod 2^32
-                    Span<byte> trailer = stackalloc byte[8];
+            //        // Read and potentially verify the GZIP trailer: CRC32 and  size mod 2^32
+            //        Span<byte> trailer = stackalloc byte[8];
 
-                    // workitem 8679
-                    if (_z.AvailableBytesIn != 8)
-                    {
-                        // Make sure we have read to the end of the stream
-                        _z.InputBuffer.AsSpan(_z.NextIn, _z.AvailableBytesIn).CopyTo(trailer);
-                        var bytesNeeded = 8 - _z.AvailableBytesIn;
-                        var bytesRead = _stream.Read(
-                            trailer.Slice(_z.AvailableBytesIn, bytesNeeded)
-                        );
-                        if (bytesNeeded != bytesRead)
-                        {
-                            throw new ZlibException(
-                                String.Format(
-                                    "Protocol error. AvailableBytesIn={0}, expected 8",
-                                    _z.AvailableBytesIn + bytesRead
-                                )
-                            );
-                        }
-                    }
-                    else
-                    {
-                        _z.InputBuffer.AsSpan(_z.NextIn, trailer.Length).CopyTo(trailer);
-                    }
+            //        // workitem 8679
+            //        if (_z.AvailableBytesIn != 8)
+            //        {
+            //            // Make sure we have read to the end of the stream
+            //            _z.InputBuffer.AsSpan(_z.NextIn, _z.AvailableBytesIn).CopyTo(trailer);
+            //            var bytesNeeded = 8 - _z.AvailableBytesIn;
+            //            var bytesRead = _stream.Read(
+            //                trailer.Slice(_z.AvailableBytesIn, bytesNeeded)
+            //            );
+            //            if (bytesNeeded != bytesRead)
+            //            {
+            //                throw new ZlibException(
+            //                    String.Format(
+            //                        "Protocol error. AvailableBytesIn={0}, expected 8",
+            //                        _z.AvailableBytesIn + bytesRead
+            //                    )
+            //                );
+            //            }
+            //        }
+            //        else
+            //        {
+            //            _z.InputBuffer.AsSpan(_z.NextIn, trailer.Length).CopyTo(trailer);
+            //        }
 
-                    var crc32_expected = BinaryPrimitives.ReadInt32LittleEndian(trailer);
-                    var crc32_actual = crc.Crc32Result;
-                    var isize_expected = BinaryPrimitives.ReadInt32LittleEndian(trailer.Slice(4));
-                    var isize_actual = (Int32)(_z.TotalBytesOut & 0x00000000FFFFFFFF);
+            //        var crc32_expected = BinaryPrimitives.ReadInt32LittleEndian(trailer);
+            //        var crc32_actual = crc.Crc32Result;
+            //        var isize_expected = BinaryPrimitives.ReadInt32LittleEndian(trailer.Slice(4));
+            //        var isize_actual = (Int32)(_z.TotalBytesOut & 0x00000000FFFFFFFF);
 
-                    if (crc32_actual != crc32_expected)
-                    {
-                        throw new ZlibException(
-                            String.Format(
-                                "Bad CRC32 in GZIP stream. (actual({0:X8})!=expected({1:X8}))",
-                                crc32_actual,
-                                crc32_expected
-                            )
-                        );
-                    }
+            //        if (crc32_actual != crc32_expected)
+            //        {
+            //            throw new ZlibException(
+            //                String.Format(
+            //                    "Bad CRC32 in GZIP stream. (actual({0:X8})!=expected({1:X8}))",
+            //                    crc32_actual,
+            //                    crc32_expected
+            //                )
+            //            );
+            //        }
 
-                    if (isize_actual != isize_expected)
-                    {
-                        throw new ZlibException(
-                            String.Format(
-                                "Bad size in GZIP stream. (actual({0})!=expected({1}))",
-                                isize_actual,
-                                isize_expected
-                            )
-                        );
-                    }
-                }
-                else
-                {
-                    throw new ZlibException("Reading with compression is not supported.");
-                }
-            }
+            //        if (isize_actual != isize_expected)
+            //        {
+            //            throw new ZlibException(
+            //                String.Format(
+            //                    "Bad size in GZIP stream. (actual({0})!=expected({1}))",
+            //                    isize_actual,
+            //                    isize_expected
+            //                )
+            //            );
+            //        }
+            //    }
+            //    else
+            //    {
+            //        throw new ZlibException("Reading with compression is not supported.");
+            //    }
+            //}
         }
     }
 
@@ -443,65 +443,65 @@ internal class ZlibBaseStream : Stream, IStreamStack
                 done = _z.AvailableBytesIn == 0 && _z.AvailableBytesOut != 0;
 
                 // If GZIP and de-compress, we're done when 8 bytes remain.
-                if (_flavor == ZlibStreamFlavor.GZIP && !_wantCompress)
-                {
-                    done = (_z.AvailableBytesIn == 8 && _z.AvailableBytesOut != 0);
-                }
+                //if (_flavor == ZlibStreamFlavor.GZIP && !_wantCompress)
+                //{
+                //    done = (_z.AvailableBytesIn == 8 && _z.AvailableBytesOut != 0);
+                //}
             } while (!done);
 
             await FlushAsync(cancellationToken).ConfigureAwait(false);
 
             // workitem 7159
-            if (_flavor == ZlibStreamFlavor.GZIP)
-            {
-                if (_wantCompress)
-                {
-                    // Emit the GZIP trailer: CRC32 and  size mod 2^32
-                    byte[] intBuf = new byte[4];
-                    BinaryPrimitives.WriteInt32LittleEndian(intBuf, crc.Crc32Result);
-                    await _stream.WriteAsync(intBuf, 0, 4, cancellationToken).ConfigureAwait(false);
-                    var c2 = (int)(crc.TotalBytesRead & 0x00000000FFFFFFFF);
-                    BinaryPrimitives.WriteInt32LittleEndian(intBuf, c2);
-                    await _stream.WriteAsync(intBuf, 0, 4, cancellationToken).ConfigureAwait(false);
-                }
-                else
-                {
-                    throw new ZlibException("Writing with decompression is not supported.");
-                }
-            }
+            //if (_flavor == ZlibStreamFlavor.GZIP)
+            //{
+            //    if (_wantCompress)
+            //    {
+            //        // Emit the GZIP trailer: CRC32 and  size mod 2^32
+            //        byte[] intBuf = new byte[4];
+            //        BinaryPrimitives.WriteInt32LittleEndian(intBuf, crc.Crc32Result);
+            //        await _stream.WriteAsync(intBuf, 0, 4, cancellationToken).ConfigureAwait(false);
+            //        var c2 = (int)(crc.TotalBytesRead & 0x00000000FFFFFFFF);
+            //        BinaryPrimitives.WriteInt32LittleEndian(intBuf, c2);
+            //        await _stream.WriteAsync(intBuf, 0, 4, cancellationToken).ConfigureAwait(false);
+            //    }
+            //    else
+            //    {
+            //        throw new ZlibException("Writing with decompression is not supported.");
+            //    }
+            //}
         }
         // workitem 7159
         else if (_streamMode == StreamMode.Reader)
         {
-            if (_flavor == ZlibStreamFlavor.GZIP)
-            {
-                if (!_wantCompress)
-                {
-                    // workitem 8501: handle edge case (decompress empty stream)
-                    if (_z.TotalBytesOut == 0L)
-                    {
-                        return;
-                    }
+            //if (_flavor == ZlibStreamFlavor.GZIP)
+            //{
+            //    if (!_wantCompress)
+            //    {
+            //        // workitem 8501: handle edge case (decompress empty stream)
+            //        if (_z.TotalBytesOut == 0L)
+            //        {
+            //            return;
+            //        }
 
-                    // Read and potentially verify the GZIP trailer: CRC32 and  size mod 2^32
-                    byte[] trailer = new byte[8];
+            //        // Read and potentially verify the GZIP trailer: CRC32 and  size mod 2^32
+            //        byte[] trailer = new byte[8];
 
-                    // workitem 8679
-                    if (_z.AvailableBytesIn != 8)
-                    {
-                        // Make sure we have read to the end of the stream
-                        _z.InputBuffer.AsSpan(_z.NextIn, _z.AvailableBytesIn).CopyTo(trailer);
-                        var bytesNeeded = 8 - _z.AvailableBytesIn;
-                        var bytesRead = await _stream
-                            .ReadAsync(trailer, _z.AvailableBytesIn, bytesNeeded, cancellationToken)
-                            .ConfigureAwait(false);
-                    }
-                }
-                else
-                {
-                    throw new ZlibException("Reading with compression is not supported.");
-                }
-            }
+            //        // workitem 8679
+            //        if (_z.AvailableBytesIn != 8)
+            //        {
+            //            // Make sure we have read to the end of the stream
+            //            _z.InputBuffer.AsSpan(_z.NextIn, _z.AvailableBytesIn).CopyTo(trailer);
+            //            var bytesNeeded = 8 - _z.AvailableBytesIn;
+            //            var bytesRead = await _stream
+            //                .ReadAsync(trailer, _z.AvailableBytesIn, bytesNeeded, cancellationToken)
+            //                .ConfigureAwait(false);
+            //        }
+            //    }
+            //    else
+            //    {
+            //        throw new ZlibException("Reading with compression is not supported.");
+            //    }
+            //}
         }
     }
 
@@ -671,125 +671,125 @@ internal class ZlibBaseStream : Stream, IStreamStack
         return _encoding.GetString(buffer, 0, buffer.Length);
     }
 
-    private int _ReadAndValidateGzipHeader()
-    {
-        var totalBytesRead = 0;
+    //private int _ReadAndValidateGzipHeader()
+    //{
+    //    var totalBytesRead = 0;
 
-        // read the header on the first read
-        Span<byte> header = stackalloc byte[10];
-        var n = _stream.Read(header);
+    //    // read the header on the first read
+    //    Span<byte> header = stackalloc byte[10];
+    //    var n = _stream.Read(header);
 
-        // workitem 8501: handle edge case (decompress empty stream)
-        if (n == 0)
-        {
-            return 0;
-        }
+    //    // workitem 8501: handle edge case (decompress empty stream)
+    //    if (n == 0)
+    //    {
+    //        return 0;
+    //    }
 
-        if (n != 10)
-        {
-            throw new ZlibException("Not a valid GZIP stream.");
-        }
+    //    if (n != 10)
+    //    {
+    //        throw new ZlibException("Not a valid GZIP stream.");
+    //    }
 
-        if (header[0] != 0x1F || header[1] != 0x8B || header[2] != 8)
-        {
-            throw new ZlibException("Bad GZIP header.");
-        }
+    //    if (header[0] != 0x1F || header[1] != 0x8B || header[2] != 8)
+    //    {
+    //        throw new ZlibException("Bad GZIP header.");
+    //    }
 
-        var timet = BinaryPrimitives.ReadInt32LittleEndian(header.Slice(4));
-        _GzipMtime = TarHeader.EPOCH.AddSeconds(timet);
-        totalBytesRead += n;
-        if ((header[3] & 0x04) == 0x04)
-        {
-            // read and discard extra field
-            n = _stream.Read(header.Slice(0, 2)); // 2-byte length field
-            totalBytesRead += n;
+    //    var timet = BinaryPrimitives.ReadInt32LittleEndian(header.Slice(4));
+    //    _GzipMtime = TarHeader.EPOCH.AddSeconds(timet);
+    //    totalBytesRead += n;
+    //    if ((header[3] & 0x04) == 0x04)
+    //    {
+    //        // read and discard extra field
+    //        n = _stream.Read(header.Slice(0, 2)); // 2-byte length field
+    //        totalBytesRead += n;
 
-            var extraLength = (short)(header[0] + header[1] * 256);
-            var extra = new byte[extraLength];
-            n = _stream.Read(extra, 0, extra.Length);
-            if (n != extraLength)
-            {
-                throw new ZlibException("Unexpected end-of-file reading GZIP header.");
-            }
-            totalBytesRead += n;
-        }
-        if ((header[3] & 0x08) == 0x08)
-        {
-            _GzipFileName = ReadZeroTerminatedString();
-        }
-        if ((header[3] & 0x10) == 0x010)
-        {
-            _GzipComment = ReadZeroTerminatedString();
-        }
-        if ((header[3] & 0x02) == 0x02)
-        {
-            Read(_buf1, 0, 1); // CRC16, ignore
-        }
+    //        var extraLength = (short)(header[0] + header[1] * 256);
+    //        var extra = new byte[extraLength];
+    //        n = _stream.Read(extra, 0, extra.Length);
+    //        if (n != extraLength)
+    //        {
+    //            throw new ZlibException("Unexpected end-of-file reading GZIP header.");
+    //        }
+    //        totalBytesRead += n;
+    //    }
+    //    if ((header[3] & 0x08) == 0x08)
+    //    {
+    //        _GzipFileName = ReadZeroTerminatedString();
+    //    }
+    //    if ((header[3] & 0x10) == 0x010)
+    //    {
+    //        _GzipComment = ReadZeroTerminatedString();
+    //    }
+    //    if ((header[3] & 0x02) == 0x02)
+    //    {
+    //        Read(_buf1, 0, 1); // CRC16, ignore
+    //    }
 
-        return totalBytesRead;
-    }
+    //    return totalBytesRead;
+    //}
 
-    private async Task<int> _ReadAndValidateGzipHeaderAsync(CancellationToken cancellationToken)
-    {
-        var totalBytesRead = 0;
+    //private async Task<int> _ReadAndValidateGzipHeaderAsync(CancellationToken cancellationToken)
+    //{
+    //    var totalBytesRead = 0;
 
-        // read the header on the first read
-        byte[] header = new byte[10];
-        var n = await _stream.ReadAsync(header, 0, 10, cancellationToken).ConfigureAwait(false);
+    //    // read the header on the first read
+    //    byte[] header = new byte[10];
+    //    var n = await _stream.ReadAsync(header, 0, 10, cancellationToken).ConfigureAwait(false);
 
-        // workitem 8501: handle edge case (decompress empty stream)
-        if (n == 0)
-        {
-            return 0;
-        }
+    //    // workitem 8501: handle edge case (decompress empty stream)
+    //    if (n == 0)
+    //    {
+    //        return 0;
+    //    }
 
-        if (n != 10)
-        {
-            throw new ZlibException("Not a valid GZIP stream.");
-        }
+    //    if (n != 10)
+    //    {
+    //        throw new ZlibException("Not a valid GZIP stream.");
+    //    }
 
-        if (header[0] != 0x1F || header[1] != 0x8B || header[2] != 8)
-        {
-            throw new ZlibException("Bad GZIP header.");
-        }
+    //    if (header[0] != 0x1F || header[1] != 0x8B || header[2] != 8)
+    //    {
+    //        throw new ZlibException("Bad GZIP header.");
+    //    }
 
-        var timet = BinaryPrimitives.ReadInt32LittleEndian(header.AsSpan(4));
-        _GzipMtime = TarHeader.EPOCH.AddSeconds(timet);
-        totalBytesRead += n;
-        if ((header[3] & 0x04) == 0x04)
-        {
-            // read and discard extra field
-            n = await _stream.ReadAsync(header, 0, 2, cancellationToken).ConfigureAwait(false); // 2-byte length field
-            totalBytesRead += n;
+    //    var timet = BinaryPrimitives.ReadInt32LittleEndian(header.AsSpan(4));
+    //    _GzipMtime = TarHeader.EPOCH.AddSeconds(timet);
+    //    totalBytesRead += n;
+    //    if ((header[3] & 0x04) == 0x04)
+    //    {
+    //        // read and discard extra field
+    //        n = await _stream.ReadAsync(header, 0, 2, cancellationToken).ConfigureAwait(false); // 2-byte length field
+    //        totalBytesRead += n;
 
-            var extraLength = (short)(header[0] + header[1] * 256);
-            var extra = new byte[extraLength];
-            n = await _stream
-                .ReadAsync(extra, 0, extra.Length, cancellationToken)
-                .ConfigureAwait(false);
-            if (n != extraLength)
-            {
-                throw new ZlibException("Unexpected end-of-file reading GZIP header.");
-            }
-            totalBytesRead += n;
-        }
-        if ((header[3] & 0x08) == 0x08)
-        {
-            _GzipFileName = await ReadZeroTerminatedStringAsync(cancellationToken)
-                .ConfigureAwait(false);
-        }
-        if ((header[3] & 0x10) == 0x010)
-        {
-            _GzipComment = await ReadZeroTerminatedStringAsync(cancellationToken)
-                .ConfigureAwait(false);
-        }
-        if ((header[3] & 0x02) == 0x02)
-        {
-            await _stream.ReadAsync(_buf1, 0, 1, cancellationToken).ConfigureAwait(false); // CRC16, ignore
-        }
+    //        var extraLength = (short)(header[0] + header[1] * 256);
+    //        var extra = new byte[extraLength];
+    //        n = await _stream
+    //            .ReadAsync(extra, 0, extra.Length, cancellationToken)
+    //            .ConfigureAwait(false);
+    //        if (n != extraLength)
+    //        {
+    //            throw new ZlibException("Unexpected end-of-file reading GZIP header.");
+    //        }
+    //        totalBytesRead += n;
+    //    }
+    //    if ((header[3] & 0x08) == 0x08)
+    //    {
+    //        _GzipFileName = await ReadZeroTerminatedStringAsync(cancellationToken)
+    //            .ConfigureAwait(false);
+    //    }
+    //    if ((header[3] & 0x10) == 0x010)
+    //    {
+    //        _GzipComment = await ReadZeroTerminatedStringAsync(cancellationToken)
+    //            .ConfigureAwait(false);
+    //    }
+    //    if ((header[3] & 0x02) == 0x02)
+    //    {
+    //        await _stream.ReadAsync(_buf1, 0, 1, cancellationToken).ConfigureAwait(false); // CRC16, ignore
+    //    }
 
-        return totalBytesRead;
-    }
+    //    return totalBytesRead;
+    //}
 
     public override Int32 Read(Byte[] buffer, Int32 offset, Int32 count)
     {
@@ -812,16 +812,16 @@ internal class ZlibBaseStream : Stream, IStreamStack
             // (The first reference to _z goes through the private accessor which
             // may initialize it.)
             z.AvailableBytesIn = 0;
-            if (_flavor == ZlibStreamFlavor.GZIP)
-            {
-                _gzipHeaderByteCount = _ReadAndValidateGzipHeader();
+            //if (_flavor == ZlibStreamFlavor.GZIP)
+            //{
+            //    _gzipHeaderByteCount = _ReadAndValidateGzipHeader();
 
-                // workitem 8501: handle edge case (decompress empty stream)
-                if (_gzipHeaderByteCount == 0)
-                {
-                    return 0;
-                }
-            }
+            //    // workitem 8501: handle edge case (decompress empty stream)
+            //    if (_gzipHeaderByteCount == 0)
+            //    {
+            //        return 0;
+            //    }
+            //}
         }
 
         if (_streamMode != StreamMode.Reader)
@@ -1001,17 +1001,17 @@ internal class ZlibBaseStream : Stream, IStreamStack
             // (The first reference to _z goes through the private accessor which
             // may initialize it.)
             z.AvailableBytesIn = 0;
-            if (_flavor == ZlibStreamFlavor.GZIP)
-            {
-                _gzipHeaderByteCount = await _ReadAndValidateGzipHeaderAsync(cancellationToken)
-                    .ConfigureAwait(false);
+            //if (_flavor == ZlibStreamFlavor.GZIP)
+            //{
+            //    _gzipHeaderByteCount = await _ReadAndValidateGzipHeaderAsync(cancellationToken)
+            //        .ConfigureAwait(false);
 
-                // workitem 8501: handle edge case (decompress empty stream)
-                if (_gzipHeaderByteCount == 0)
-                {
-                    return 0;
-                }
-            }
+            //    // workitem 8501: handle edge case (decompress empty stream)
+            //    if (_gzipHeaderByteCount == 0)
+            //    {
+            //        return 0;
+            //    }
+            //}
         }
 
         if (_streamMode != StreamMode.Reader)

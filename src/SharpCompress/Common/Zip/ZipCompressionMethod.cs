@@ -13,8 +13,8 @@ internal enum ZipCompressionMethod
     Deflate64 = 9,
     BZip2 = 12,
     LZMA = 14,
-    ZStandard = 93,
-    Xz = 95,
-    PPMd = 98,
+    //ZStandard = 93,
+    //Xz = 95,
+    //PPMd = 98,
     WinzipAes = 0x63, //http://www.winzip.com/aes_info.htm
 }

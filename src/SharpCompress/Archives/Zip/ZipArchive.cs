@@ -289,7 +289,7 @@ public class ZipArchive : AbstractWritableArchive<ZipArchiveEntry, ZipVolume>
                         break;
                     case ZipHeaderType.DirectoryEnd:
                     {
-                        var bytes = ((DirectoryEndHeader)h).Comment ?? Array.Empty<byte>();
+                        var bytes = ((DirectoryEndHeader)h).Comment ?? [];
                         vols.Last().Comment = ReaderOptions.ArchiveEncoding.Decode(bytes);
                         yield break;
                     }

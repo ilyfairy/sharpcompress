@@ -38,7 +38,7 @@ public class ZipEntry : Entry
             ZipCompressionMethod.Deflate => CompressionType.Deflate,
             ZipCompressionMethod.Deflate64 => CompressionType.Deflate64,
             ZipCompressionMethod.LZMA => CompressionType.LZMA,
-            ZipCompressionMethod.PPMd => CompressionType.PPMd,
+            //ZipCompressionMethod.PPMd => CompressionType.PPMd,
             ZipCompressionMethod.None => CompressionType.None,
             ZipCompressionMethod.Shrink => CompressionType.Shrink,
             ZipCompressionMethod.Reduce1 => CompressionType.Reduce1,
@@ -46,7 +46,7 @@ public class ZipEntry : Entry
             ZipCompressionMethod.Reduce3 => CompressionType.Reduce3,
             ZipCompressionMethod.Reduce4 => CompressionType.Reduce4,
             ZipCompressionMethod.Explode => CompressionType.Explode,
-            ZipCompressionMethod.ZStandard => CompressionType.ZStandard,
+            //ZipCompressionMethod.ZStandard => CompressionType.ZStandard,
             _ => CompressionType.Unknown,
         };
 

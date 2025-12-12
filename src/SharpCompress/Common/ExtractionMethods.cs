@@ -13,9 +13,10 @@ internal static class ExtractionMethods
     /// Windows uses case-insensitive file systems, while Unix-like systems use case-sensitive file systems.
     /// </summary>
     private static StringComparison PathComparison =>
-        RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
-            ? StringComparison.OrdinalIgnoreCase
-            : StringComparison.Ordinal;
+        //RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
+        //    ? StringComparison.OrdinalIgnoreCase
+        //    : StringComparison.Ordinal;
+        StringComparison.OrdinalIgnoreCase;
 
     /// <summary>
     /// Extract to specific directory, retaining filename

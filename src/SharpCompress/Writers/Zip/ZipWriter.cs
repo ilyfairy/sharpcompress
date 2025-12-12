@@ -12,7 +12,7 @@ using SharpCompress.Compressors;
 using SharpCompress.Compressors.BZip2;
 using SharpCompress.Compressors.Deflate;
 using SharpCompress.Compressors.LZMA;
-using SharpCompress.Compressors.PPMd;
+//using SharpCompress.Compressors.PPMd;
 using SharpCompress.IO;
 
 namespace SharpCompress.Writers.Zip;
@@ -24,7 +24,7 @@ public class ZipWriter : AbstractWriter
     private readonly List<ZipCentralDirectoryEntry> entries = new();
     private readonly string zipComment;
     private long streamPosition;
-    private PpmdProperties? ppmdProps;
+    //private PpmdProperties? ppmdProps;
     private readonly bool isZip64;
 
     public ZipWriter(Stream destination, ZipWriterOptions zipWriterOptions)
@@ -47,7 +47,7 @@ public class ZipWriter : AbstractWriter
         InitializeStream(destination);
     }
 
-    private PpmdProperties PpmdProperties => ppmdProps ??= new PpmdProperties();
+    //private PpmdProperties PpmdProperties => ppmdProps ??= new PpmdProperties();
 
     protected override void Dispose(bool isDisposing)
     {
@@ -70,8 +70,8 @@ public class ZipWriter : AbstractWriter
             CompressionType.Deflate => ZipCompressionMethod.Deflate,
             CompressionType.BZip2 => ZipCompressionMethod.BZip2,
             CompressionType.LZMA => ZipCompressionMethod.LZMA,
-            CompressionType.PPMd => ZipCompressionMethod.PPMd,
-            CompressionType.ZStandard => ZipCompressionMethod.ZStandard,
+            //CompressionType.PPMd => ZipCompressionMethod.PPMd,
+            //CompressionType.ZStandard => ZipCompressionMethod.ZStandard,
             _ => throw new InvalidFormatException("Invalid compression method: " + compressionType),
         };
 
@@ -160,7 +160,7 @@ public class ZipWriter : AbstractWriter
         WriteDirectoryEntry(normalizedName, options);
     }
 
-    public override Task WriteDirectoryAsync(
+    public override async Task WriteDirectoryAsync(
         string directoryName,
         DateTime? modificationTime,
         CancellationToken cancellationToken = default
@@ -168,7 +168,6 @@ public class ZipWriter : AbstractWriter
     {
         // Synchronous implementation is sufficient for directory entries
         WriteDirectory(directoryName, modificationTime);
-        return Task.CompletedTask;
     }
 
     private void WriteDirectoryEntry(string directoryPath, ZipWriterEntryOptions options)
@@ -458,15 +457,15 @@ public class ZipWriter : AbstractWriter
                     counting.Write(lzmaStream.Properties, 0, lzmaStream.Properties.Length);
                     return lzmaStream;
                 }
-                case ZipCompressionMethod.PPMd:
-                {
-                    counting.Write(writer.PpmdProperties.Properties, 0, 2);
-                    return new PpmdStream(writer.PpmdProperties, counting, true);
-                }
-                case ZipCompressionMethod.ZStandard:
-                {
-                    return new ZstdSharp.CompressionStream(counting, compressionLevel);
-                }
+                //case ZipCompressionMethod.PPMd:
+                //{
+                //    counting.Write(writer.PpmdProperties.Properties, 0, 2);
+                //    return new PpmdStream(writer.PpmdProperties, counting, true);
+                //}
+                //case ZipCompressionMethod.ZStandard:
+                //{
+                //    return new ZstdSharp.CompressionStream(counting, compressionLevel);
+                //}
                 default:
                 {
                     throw new NotSupportedException("CompressionMethod: " + zipCompressionMethod);
